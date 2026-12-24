@@ -1,0 +1,285 @@
+#include<stdio.h>
+#include<string.h>
+#include<stdlib.h>
+
+struct book* b;
+int booknumbers = 0;
+#define MAX 100
+int stack[MAX];
+int top = -1;
+void push(int id) {
+    if (top == MAX - 1) {
+        printf("stack is full");
+        return;
+    }
+    stack[++top] = id;
+}
+void pop() {
+    if (top == -1) {
+        printf("stack is empty");
+        return;
+    }
+    top--;
+}
+void peek() {
+    if (top == -1) {
+        printf("no borrowed books");
+     }
+    else {
+        printf("last borrowed book:%d\n", stack[top]);
+    }
+}
+void DisplayBorrowedBooks() {
+    if (top == -1) {
+        printf("no borrowed books");
+        return;
+    }
+    for (int i = top;i >= 0;i--) {
+        printf("Borrowed Book ID:%d\n", stack[i]);
+    }
+}
+void RemoveFromStack(int id) {
+    for (int i = top;i >= 0;i--) {
+        if (stack[i] == id) {
+            if (i == top) {
+                pop();
+            }
+            else {
+                for (int j = i;j < top;j++) {
+                    stack[j] = stack[j + 1];
+                }
+                top--;
+            }
+            return;
+        }
+  }
+}//#end of data structure
+
+
+struct book {
+    char title[100];
+    int id;
+    char author[100];
+    int year;
+    int isAvailable;
+};
+
+void AddBook() {
+    int n;
+    printf("Enter number of books: \n");
+    scanf("%d", &n);
+    b = (struct book*)malloc(n * sizeof(struct book));
+    if (b == NULL) {
+        printf("Memory allocation failed");
+        return;
+    }
+    for (int i = 0;i < n;i++) {
+        printf("Enter title: \n");
+        scanf(" %[^\n]", b[i].title);//"%[^\n]"to take whole title with spaces
+        printf("Enter id: \n");
+        scanf(" %d", &b[i].id);
+        printf("Enter author: \n");
+        scanf(" %[^\n]", b[i].author);//scan char array no& bec it is address
+        printf("Enter year: \n");
+        scanf(" %d", &b[i].year);
+        b[i].isAvailable = 1;//found in lib and not borrowed
+    }
+    booknumbers = n;//use it in all loops
+}
+
+void DisplayBooks() {//bete3red kotob
+    if (booknumbers == 0)
+        printf("No books available");
+    for (int i = 0;i < booknumbers;i++) {
+        printf("Title: %s\n", b[i].title);
+        printf("Year: %d\n", b[i].year);
+        printf("Author: %s\n", b[i].author);
+        printf("Id: %d", b[i].id);
+        printf("isAvailable: %d\n", b[i].isAvailable);
+    }
+}
+
+void SearchBook() {
+    int SearchId;//user enter id 
+    int found = 0;
+    printf("Enter book id\n");
+    scanf("%d", &SearchId);
+    for (int i = 0;i < booknumbers;i++) {
+        if (b[i].id == SearchId) {//compare to find
+            if (b[i].isAvailable == 1) {//book is found and not borrowed
+                printf("Title: %s\n ", b[i].title);
+                printf("Year: %d\n ", b[i].year);
+                printf("Author: %s\n ", b[i].author);
+                printf("Id: %d\n ", b[i].id);
+                printf("isAvailable: %d\n ", b[i].isAvailable);
+                found = 1;
+            }
+            else { // is available=0 means book is borrowed
+                found = 1;//in lib
+                printf("Book is not available ");
+            }
+            break;//or in else 
+        }
+    }
+    if (found == 0)//not found in lib
+        printf("Book is not found");
+}
+void BorrowBook() {
+    int BorrowId;
+    int found = 0;
+    printf("Enter book id\n");
+    scanf("%d", &BorrowId);
+    for (int i = 0;i < booknumbers;i++) {
+        if (b[i].id == BorrowId) {// check is found
+            if (b[i].isAvailable == 1) {//sure it was not borrowed
+                found = 1;
+                b[i].isAvailable = 0;//then make it booorow
+                push(b[i].id);
+                printf("Book is borrowed successfully");
+            }
+            else {//was borrowed already
+                found = 1;
+                printf("Book is not available");
+            }
+            break;
+        }
+    }
+    if (found == 0) {
+        printf("Book not found");
+    }//not found in lib
+}
+void ReturnBook() {
+    int ReturnId;
+    int found = 0;
+    printf("Enter book id\n");
+    scanf("%d", &ReturnId);
+    for (int i = 0;i < booknumbers;i++) {
+        if (b[i].id == ReturnId) {
+            if (b[i].isAvailable == 0) {//make sure book was borrowed
+                found = 1;
+                b[i].isAvailable = 1;//then make it not borrow
+                RemoveFromStack(b[i].id);
+                printf("Book is returned successfully ");
+            }
+            else {
+                found = 1;
+                printf("Book is not borrowed");
+            }
+            break;
+        }
+    }
+    if (found == 0) {
+        printf("Book not found");
+    }
+}
+void DeleteBook() {
+    int found = 0;
+    int DeleteId;
+    printf("Enter book id\n");
+    scanf("%d", &DeleteId);
+    for (int i = 0;i < booknumbers;i++) {
+        if (b[i].id == DeleteId) {
+            RemoveFromStack(b[i].id);
+            for (int j = i;j < booknumbers - 1;j++) {
+                b[j] = b[j + 1];
+            }
+            booknumbers--;
+            found = 1;
+            printf("Book is removed");
+            break;
+        }
+    }if (found == 0) {
+        printf("Book not found");
+    }
+}
+void Sorting() {
+    for (int i = 0;i < booknumbers;i++) {
+        for (int j = 0;j < booknumbers - 1 - i; j++) {
+            if (b[j].id > b[j + 1].id) {
+                struct book t = b[j];
+                b[j] = b[j + 1];
+                b[j + 1] = t;
+            }
+        }
+    }
+    for (int i = 0;i < booknumbers;i++) {
+        printf("%d\n", b[i].id);
+    }
+}
+void SaveBooks() {
+    FILE* f = fopen("books.txt", "w");
+    if (f == NULL) {
+        printf("File error");
+        return;
+    }
+    for (int i = 0;i < booknumbers;i++) {
+        fprintf(f, "%s\n", b[i].title);
+        fprintf(f, "%d\n", b[i].id);
+        fprintf(f, "%s\n", b[i].author);
+        fprintf(f, "%d\n", b[i].year);
+        fprintf(f, "%d\n", b[i].isAvailable);
+
+    }
+    fclose(f);
+    printf("Book saved successfully");
+}
+int main() {
+    int choice;
+    do {
+        printf(" \nLIBRARY SYSTEM \n");
+        printf("1. addbook \n");
+        printf("2. displaybooks \n");
+        printf("3. searchbook \n");
+        printf("4. borrowbook \n");
+        printf("5. returnbook \n");
+        printf("6. deletebook \n");
+        printf("7. sorting \n");
+        printf("8. SaveBook \n");
+        printf("9. DisplayBorrowedBooks\n");
+        printf("10. DisplayLastBorrowedBook\n");
+        printf("11. exit\n");
+
+        printf("enter your choice: \n");
+        scanf(" %d", &choice);
+
+        if (choice == 1) {
+            AddBook();
+        }
+        else if (choice == 2) {
+            DisplayBooks();
+        }
+        else if (choice == 3) {
+            SearchBook();
+        }
+        else if (choice == 4) {
+            BorrowBook();
+        }
+        else if (choice == 5) {
+            ReturnBook();
+        }
+        else if (choice == 6) {
+            DeleteBook();
+        }
+        else if (choice == 7) {
+            Sorting();
+        }
+        else if (choice == 8) {
+            SaveBooks();
+        }
+        else if (choice == 9) {
+            DisplayBorrowedBooks();
+        }
+        else if (choice == 10) {
+            peek();
+        }
+        else if (choice == 11) {
+            printf("Thank you for joinig ");
+        }
+        else {
+            printf("Invalid choice");
+        }
+    } while (choice != 11);
+    free(b);
+
+    return 0;
+}
